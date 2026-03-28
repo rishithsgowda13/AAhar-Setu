@@ -37,7 +37,7 @@ const translations: Record<Language, Record<string, string>> = {
     upload_title: 'Initiate Food Rescue',
     upload_sub: 'List your surplus in under 60 seconds.',
     item_info: 'Item Information',
-    item_name_label: 'What are you rescued today?',
+    item_name_label: 'Food Name',
     food_cat: 'Food Category',
     qty_assess: 'Quantity Assessment',
     calc_expiry: 'Calculated Expiry',
@@ -283,7 +283,7 @@ export const useTranslation = () => {
   if (!context) {
     return {
       lang: 'EN' as const,
-      setLang: () => {},
+      setLang: () => { },
       t: (key: string) => key
     };
   }
