@@ -1,0 +1,104 @@
+/* --- NEW FLOATING FOOTER DOCK --- */
+.floating-footer-wrapper {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding-bottom: 32px; /* Bottom spacing */
+  z-index: 10000;
+  pointer-events: none;
+}
+
+@media (min-width: 901px) {
+  .floating-footer-wrapper {
+    display: none; /* Only show on mobile/tablet as per reference */
+  }
+}
+
+.floating-footer-dock {
+  pointer-events: auto;
+  background: white;
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.06);
+  border-radius: 100px;
+  padding: 6px 12px;
+  display: flex;
+  align-items: center;
+  max-width: 95vw;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.floating-footer-dock::-webkit-scrollbar {
+  display: none;
+}
+
+.dock-icons {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px;
+}
+
+.dock-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 100px;
+  text-decoration: none;
+  color: #4F633D;
+  transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.dock-item-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dock-item-label {
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+}
+
+/* ACTIVE STATE - Solid Pill Style */
+.dock-item.active {
+  background: #4F633D; /* Dark Green from user's design */
+  color: white;
+  box-shadow: 0 8px 16px rgba(79, 99, 61, 0.2);
+}
+
+.dock-item.active .dock-item-label {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Hover effects for non-active items */
+.dock-item:not(.active):hover {
+  background: rgba(79, 99, 61, 0.05);
+  transform: translateY(-2px);
+}
+
+@media (max-width: 480px) {
+  .floating-footer-dock {
+    padding: 6px 8px;
+  }
+  .dock-icons {
+    gap: 8px;
+  }
+  .dock-item {
+    padding: 8px 14px;
+  }
+  .dock-item-label {
+    font-size: 0.85rem;
+  }
+}
