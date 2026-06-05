@@ -102,3 +102,28 @@
     font-size: 0.85rem;
   }
 }
+
+/* --- STATIC DISCLAIMER FOOTER --- */
+.static-disclaimer-footer {
+  width: 100%;
+  padding: 32px 24px;
+  padding-bottom: 120px; /* Leave space for floating dock on mobile */
+  background: transparent;
+  color: #666;
+  text-align: center;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  margin-top: 40px;
+  border-top: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.disclaimer-content {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+@media (min-width: 901px) {
+  .static-disclaimer-footer {
+    padding-bottom: 32px; /* No floating dock on desktop, so less bottom padding */
+  }
+}

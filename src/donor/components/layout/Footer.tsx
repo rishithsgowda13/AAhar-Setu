@@ -56,21 +56,31 @@ export const Footer: React.FC = () => {
   ];
 
   return (
-    <footer className="floating-footer-wrapper">
-      <div className="floating-footer-dock">
-        <div className="dock-icons">
-          {navItems.map((item, index) => (
-            <Link 
-              key={index} 
-              to={item.to} 
-              className={`dock-item ${item.active ? 'active' : ''}`}
-            >
-              <span className="dock-item-icon">{item.icon}</span>
-              <span className="dock-item-label">{item.label}</span>
-            </Link>
-          ))}
+    <>
+      <footer className="static-disclaimer-footer">
+        <div className="disclaimer-content">
+          <p>
+            <strong>Disclaimer:</strong> We are not responsible for the quality, safety, or condition of the food donated or received. Aahara Setu is solely a platform connecting individuals with surplus food (donors) to those in need (receivers). Please inspect all food carefully before consumption.
+          </p>
+        </div>
+      </footer>
+
+      <div className="floating-footer-wrapper">
+        <div className="floating-footer-dock">
+          <div className="dock-icons">
+            {navItems.map((item, index) => (
+              <Link 
+                key={index} 
+                to={item.to} 
+                className={`dock-item ${item.active ? 'active' : ''}`}
+              >
+                <span className="dock-item-icon">{item.icon}</span>
+                <span className="dock-item-label">{item.label}</span>
+              </Link>
+            ))}
+          </div>
         </div>
       </div>
-    </footer>
+    </>
   );
 };
