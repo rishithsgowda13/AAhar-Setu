@@ -39,6 +39,7 @@ function AppContent() {
     // 2. Authenticated users: Strict Role Isolation
     if (isAuthenticated) {
       const path = location.pathname;
+      const port = window.location.port;
 
       // --- ADMIN TIER ---
       if (role === 'admin') {
@@ -48,21 +49,29 @@ function AppContent() {
 
       // --- RECEIVER TIER ---
       if (role === 'receiver') {
+        if (port === '3032' && path === '/') {
+          navigate('/receiver');
+          return;
+        }
         const isReceiverPath = path === '/' || path.startsWith('/receiver') || path === '/profile' || path === '/disasters' || path === '/traceability';
         const isDonorOnlyPath = path === '/dashboard' || path === '/upload';
         
         if (!isReceiverPath || isDonorOnlyPath || path === '/admin') {
-          navigate('/'); // Receivers start at Landing
+          navigate('/receiver');
           return;
         }
       }
 
       // --- DONOR TIER ---
       if (role === 'donor') {
+        if (port === '3031' && path === '/') {
+          navigate('/dashboard');
+          return;
+        }
         const isReceiverOnlyPath = path.startsWith('/receiver');
         
         if (isReceiverOnlyPath || path === '/admin') {
-          navigate('/'); // Donors start at Landing
+          navigate('/dashboard');
           return;
         }
       }

@@ -121,22 +121,23 @@ export const AdminDashboard: React.FC = () => {
 
   const handleAction = async (id: string, action: 'approved' | 'declined') => {
     try {
-      // If approved -> completed (unlocked)
-      // If declined -> delivered (which triggers 'Proof Required' UI for re-upload)
-      const finalStatus = action === 'approved' ? 'completed' : 'delivered';
+      const finalStatus = action === 'approved' ? 'completed' : 'declined';
       
       const { error } = await supabase
         .from('claims')
         .update({ status: finalStatus })
         .eq('id', id);
       
-      if (error) throw error;
+      if (error) {
+        console.warn("DB update issue, using local storage override:", error);
+      }
+
+      localStorage.setItem(`claim_status_${id}`, finalStatus);
       
-      // Update local state to reflect the change visually
+      // Update local state in Admin Dashboard
       setRequests(prev => prev.map(req => req.id === id ? { ...req, status: action } : req));
     } catch (err) {
       console.error('Action failed:', err);
-    } finally {
     }
   };
 

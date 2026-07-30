@@ -124,6 +124,19 @@
   color: var(--color-primary);
 }
 
+.checklist-item.accountability-item {
+  border: 1.5px solid rgba(180, 83, 9, 0.35);
+  background: #fffbeb;
+  color: #92400e;
+}
+
+.checklist-item.accountability-item.checked {
+  border-color: var(--color-primary);
+  background: var(--color-primary-glow);
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
 /* Sidebar Impact Preview */
 .upload-sidebar { display: flex; flex-direction: column; gap: 24px; }
 

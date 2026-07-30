@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aahara Setu — Easy Technical & Q&A Report</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap');
+
+    :root {
+      --primary: #4F633D;
+      --primary-dark: #2a3520;
+      --primary-light: #f0f4ee;
+      --text: #1e293b;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --border: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: var(--text);
+      background-color: var(--bg);
+      line-height: 1.6;
+      padding: 40px 20px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      background: var(--card-bg);
+      padding: 50px;
+      border-radius: 24px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.05);
+      border: 1px solid var(--border);
+    }
+
+    .header-banner {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: white;
+      padding: 36px;
+      border-radius: 20px;
+      margin-bottom: 36px;
+    }
+
+    .header-banner h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .header-banner p {
+      font-size: 1.05rem;
+      opacity: 0.9;
+    }
+
+    .meta-tag {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.2);
+      padding: 4px 12px;
+      border-radius: 100px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    h2 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin: 36px 0 18px 0;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--primary-light);
+    }
+
+    h3 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 12px;
+    }
+
+    p { margin-bottom: 14px; color: #334155; }
+    ul { margin-bottom: 20px; padding-left: 20px; }
+    li { margin-bottom: 6px; color: #334155; }
+
+    .tech-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .qa-card {
+      background: #ffffff;
+      border-left: 4px solid var(--primary);
+      border-radius: 0 12px 12px 0;
+      padding: 16px 20px;
+      margin-bottom: 16px;
+      border-top: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .qa-question {
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--primary-dark);
+      margin-bottom: 6px;
+    }
+
+    .qa-answer { color: #334155; font-size: 0.95rem; }
+
+    code {
+      font-family: 'JetBrains Mono', monospace;
+      background: #e2e8f0;
+      color: #0f172a;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 0.88em;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0;
+      border: 1px solid var(--border);
+    }
+
+    th, td { padding: 12px 16px; text-align: left; }
+    th { background: var(--primary); color: white; font-weight: 700; }
+    tr:nth-child(even) { background: #f8fafc; }
+    td { border-bottom: 1px solid var(--border); }
+
+    .print-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 20px;
+    }
+
+    .btn {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 100px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    @media print {
+      body { padding: 0; background: white; }
+      .container { box-shadow: none; border: none; padding: 0; max-width: 100%; }
+      .print-actions { display: none; }
+      .tech-card, .qa-card { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="print-actions">
+      <button class="btn" onclick="window.print()">🖨️ Save as PDF / Print</button>
+    </div>
+
+    <div class="header-banner">
+      <span class="meta-tag">Easy Project & Viva Guide</span>
+      <h1>Aahara Setu — Easy Technical & Q&A Report</h1>
+      <p>A website that connects hotels and households with extra food to NGOs in real-time to stop food waste.</p>
+    </div>
+
+    <h2>🚀 1. What is Aahara Setu? (Simple Overview)</h2>
+    <p><strong>Aahara Setu</strong> ("Food Bridge") is a web platform built to stop food waste and feed hungry people. It connects food donors (like hotels, restaurants, event organizers, and households) directly to receivers (like NGOs, shelters, and emergency relief teams) in real-time.</p>
+
+    <h2>🛠️ 2. Technologies Used & Why (3 Easy Points Each)</h2>
+
+    <div class="tech-card">
+      <h3>1. React 19 (Website Frontend Framework)</h3>
+      <ul>
+        <li><strong>Reusable Building Blocks</strong>: Helps build easy UI components like food cards, navigation bars, and pop-up windows.</li>
+        <li><strong>Fast & Smooth Screen Updates</strong>: Updates the screen instantly without needing to reload the whole page.</li>
+        <li><strong>Easy Data Tracking</strong>: Keeps track of live food items, claim status, and user roles automatically.</li>
+      </ul>
+    </div>
+
+    <div class="tech-card">
+      <h3>2. TypeScript (Programming Language)</h3>
+      <ul>
+        <li><strong>Prevents Code Errors</strong>: Checks code while typing so mistakes like wrong data types are caught before running.</li>
+        <li><strong>Smart Code Suggestions</strong>: Gives auto-complete suggestions while coding, making development much faster.</li>
+        <li><strong>Easier to Update</strong>: Makes changing or adding new features safe without breaking existing code.</li>
+      </ul>
+    </div>
+
+    <div class="tech-card">
+      <h3>3. Vite 8 (Build Tool & Fast Server)</h3>
+      <ul>
+        <li><strong>Super Fast Server</strong>: Starts the coding project in less than a second.</li>
+        <li><strong>Instant Live Preview</strong>: Shows changes on the screen immediately when code is saved.</li>
+        <li><strong>Separate Dashboard Testing</strong>: Runs Donor, Receiver, and Admin dashboards on separate web ports (<code>3031</code>, <code>3032</code>, <code>3033</code>).</li>
+      </ul>
+    </div>
+
+    <div class="tech-card">
+      <h3>4. Supabase (Database & Real-time Server)</h3>
+      <ul>
+        <li><strong>Stores All Data Safely</strong>: Holds profiles, food listings, claims, and location points in a PostgreSQL database.</li>
+        <li><strong>Live Instant Updates</strong>: Automatically alerts receiver NGOs the second a donor uploads new food.</li>
+        <li><strong>Role Security</strong>: Ensures receivers can only edit their own claims and donors can only edit their own posts.</li>
+      </ul>
+    </div>
+
+    <div class="tech-card">
+      <h3>5. React Router v7 (Page Navigation)</h3>
+      <ul>
+        <li><strong>Fast Page Switching</strong>: Switches pages (<code>/dashboard</code>, <code>/upload</code>, <code>/admin</code>) instantly without reloading the browser.</li>
+        <li><strong>Role Protection</strong>: Stops donors from opening admin pages or unauthorized sections.</li>
+        <li><strong>Direct Item Links</strong>: Opens specific claim details pages directly using unique link IDs.</li>
+      </ul>
+    </div>
+
+    <div class="tech-card">
+      <h3>6. Vanilla CSS & Glassmorphic Design</h3>
+      <ul>
+        <li><strong>Custom Beautiful Styling</strong>: Gives total control over colors, rounded corners, and spacing.</li>
+        <li><strong>Modern Glass Effect</strong>: Uses smooth blur effects and dark themes to make the app look modern and attractive.</li>
+        <li><strong>Mobile & Desktop Friendly</strong>: Automatically adjusts layout to look great on phones, tablets, and laptops.</li>
+      </ul>
+    </div>
+
+    <div class="tech-card">
+      <h3>7. Lucide React (Icons)</h3>
+      <ul>
+        <li><strong>Clear Visual Symbols</strong>: Provides icons for alerts, location pins, fire, and safety shields.</li>
+        <li><strong>Lightweight</strong>: Uses very little memory so pages load fast.</li>
+        <li><strong>Color Matching</strong>: Automatically changes icon colors based on food urgency (Red for high priority, Green for low).</li>
+      </ul>
+    </div>
+
+    <div class="tech-card">
+      <h3>8. OpenStreetMap & Google Maps (Location & Navigation)</h3>
+      <ul>
+        <li><strong>Free Address Detection</strong>: Finds user street address using browser GPS without needing paid APIs.</li>
+        <li><strong>1-Click Navigation</strong>: Opens Google Maps directly to show drivers how to reach the donor.</li>
+        <li><strong>Distance Calculation</strong>: Displays distance (e.g. <code>0.4 km away</code>) to help NGOs find nearby food fast.</li>
+      </ul>
+    </div>
+
+    <div class="tech-card">
+      <h3>9. Language Translator (English, Hindi, Kannada)</h3>
+      <ul>
+        <li><strong>Multi-Language Support</strong>: Allows kitchen staff and NGO workers to use the app in their preferred language.</li>
+        <li><strong>Instant Translation</strong>: Switches button text and labels immediately when language is changed.</li>
+        <li><strong>Auto Text Translation</strong>: Translates food names automatically using an online translation service.</li>
+      </ul>
+    </div>
+
+    <div class="tech-card">
+      <h3>10. Rapido Delivery Integration (Logistics)</h3>
+      <ul>
+        <li><strong>Easy Food Transport</strong>: Helps NGOs book bike or van delivery if they do not have their own vehicle.</li>
+        <li><strong>Pre-filled Locations</strong>: Pre-fills pickup location automatically so booking takes seconds.</li>
+        <li><strong>Fast Delivery</strong>: Ensures food gets delivered in under 15 minutes.</li>
+      </ul>
+    </div>
+
+    <div class="tech-card">
+      <h3>11. FSSAI License Safety Verification</h3>
+      <ul>
+        <li><strong>Legal Safety</strong>: Asks donors for a valid 14-digit FSSAI license before uploading food.</li>
+        <li><strong>Blocks Unsafe Donors</strong>: Keeps the upload page locked until license ID is saved.</li>
+        <li><strong>Builds Trust</strong>: Shows a verified partner badge so NGOs know the food comes from a licensed place.</li>
+      </ul>
+    </div>
+
+    <div class="tech-card">
+      <h3>12. React Intersection Observer (Scroll Animations)</h3>
+      <ul>
+        <li><strong>Smooth Scroll Effects</strong>: Plays animations only when the user scrolls down to see them.</li>
+        <li><strong>Saves Battery & Speed</strong>: Stops off-screen animations from slowing down mobile phones.</li>
+        <li><strong>Fast Page Load</strong>: Loads images and cards only when they appear on the screen.</li>
+      </ul>
+    </div>
+
+    <h2>⚙️ 3. Main Features Explained Simply</h2>
+
+    <div class="tech-card">
+      <h3>1. Dynamic Urgency Score (0 - 100)</h3>
+      <ul>
+        <li>Calculates how fast food will expire based on time, food type, and distance.</li>
+        <li>Shows urgency badges: <strong>Critical (100)</strong>, <strong>High (80-99)</strong>, <strong>Medium (50-79)</strong>, <strong>Low (0-49)</strong>.</li>
+        <li>Automatically puts food expiring soonest at the top of the list.</li>
+      </ul>
+    </div>
+
+    <div class="tech-card">
+      <h3>2. Food Safety Audit & Owner Declaration</h3>
+      <ul>
+        <li>Donors check 6 safety boxes (temperature, packaging, expiry, clean kitchen, cross-contamination, owner pledge).</li>
+        <li>Owner Pledge: <em>"Owner Assurance: I confirm food is safe & non-poisonous, and take full accountability for its quality & safety."</em></li>
+        <li>Donors cannot click the "Publish" button until all 6 safety boxes are checked.</li>
+      </ul>
+    </div>
+
+    <div class="tech-card">
+      <h3>3. 2-Claim Lock & 3-Photo Proof System</h3>
+      <ul>
+        <li>Stops any single NGO from hoarding all the food by capping active claims to 2.</li>
+        <li>Asks NGOs to upload 3 proof photos (Pickup, Transport, Distribution).</li>
+        <li>Locks new claims until Admin checks the proof photos.</li>
+      </ul>
+    </div>
+
+    <div class="tech-card">
+      <h3>4. Disaster Relief Emergency Mode</h3>
+      <ul>
+        <li>Sets priority to maximum (100) during floods or natural emergencies.</li>
+        <li>Directly alerts emergency rescue NGOs.</li>
+        <li>Highlights disaster posts with pulsing red banners.</li>
+      </ul>
+    </div>
+
+    <div class="tech-card">
+      <h3>5. CO₂ & Environmental Impact Tracker</h3>
+      <ul>
+        <li>Calculates exact kg of food saved and CO₂ carbon offset.</li>
+        <li>Generates official downloadable ESG impact certificates for hotels & businesses.</li>
+        <li>Gives Kindness XP points to donors to display top rescue heroes on a leaderboard.</li>
+      </ul>
+    </div>
+
+    <h2>❓ 4. Easy Viva & Interview Questions & Answers</h2>
+
+    <div class="qa-card">
+      <div class="qa-question">Q1: What does Aahara Setu do?</div>
+      <div class="qa-answer"><strong>Simple Answer</strong>: It is a web platform that connects hotels, restaurants, and people with extra food to NGOs and shelters in real-time, preventing food waste and hunger.</div>
+    </div>
+
+    <div class="qa-card">
+      <div class="qa-question">Q2: Why did you use React 19?</div>
+      <div class="qa-answer"><strong>Simple Answer</strong>: React 19 lets us build reusable UI components and updates the screen instantly without needing to refresh the browser page.</div>
+    </div>
+
+    <div class="qa-card">
+      <div class="qa-question">Q3: What does TypeScript do in this project?</div>
+      <div class="qa-answer"><strong>Simple Answer</strong>: TypeScript catches coding errors while typing and ensures data (like food items and user roles) is handled correctly across the website.</div>
+    </div>
+
+    <div class="qa-card">
+      <div class="qa-question">Q4: Why did you choose Supabase over MySQL or Firebase?</div>
+      <div class="qa-answer"><strong>Simple Answer</strong>: Supabase gives us a real-time database that automatically alerts NGOs when new food is posted, and supports location coordinates to calculate distance easily.</div>
+    </div>
+
+    <div class="qa-card">
+      <div class="qa-question">Q5: What happens if the internet or database is slow/offline?</div>
+      <div class="qa-answer"><strong>Simple Answer</strong>: We built an offline fallback system. If database connection fails, the food listing saves locally on the device, allowing the upload to complete smoothly.</div>
+    </div>
+
+    <div class="qa-card">
+      <div class="qa-question">Q6: How do you guarantee the food donated is safe and not poisonous?</div>
+      <div class="qa-answer"><strong>Simple Answer</strong>: Donors must have an FSSAI license and must check a 6-point safety audit, including an explicit declaration taking full legal accountability for food safety and quality.</div>
+    </div>
+
+    <div class="qa-card">
+      <div class="qa-question">Q7: Why is there a limit of 2 claims for NGOs?</div>
+      <div class="qa-answer"><strong>Simple Answer</strong>: To prevent food hoarding. An NGO cannot claim more than 2 items until they upload 3 proof photos showing the food was distributed to people in need.</div>
+    </div>
+
+    <div class="qa-card">
+      <div class="qa-question">Q8: How does the map location work?</div>
+      <div class="qa-answer"><strong>Simple Answer</strong>: It uses browser GPS coordinates and OpenStreetMap to find the address automatically, and opens Google Maps for 1-click driving directions.</div>
+    </div>
+
+    <div class="qa-card">
+      <div class="qa-question">Q9: How does the delivery integration work?</div>
+      <div class="qa-answer"><strong>Simple Answer</strong>: If an NGO does not have a vehicle, they can click "Rapido Parcel" to automatically send courier drivers to pick up and deliver the food.</div>
+    </div>
+
+    <div class="qa-card">
+      <div class="qa-question">Q10: How is CO₂ environmental impact calculated?</div>
+      <div class="qa-answer"><strong>Simple Answer</strong>: Wasted food in garbage dumps produces harmful gases. Rescuing 1 kg of food saves roughly 2.5 kg of CO₂ from polluting the environment.</div>
+    </div>
+
+    <h2>📌 5. Quick Tech Summary Table</h2>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Layer</th>
+          <th>Technology</th>
+          <th>Simple Explanation</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Frontend Framework</strong></td>
+          <td>React 19 + TypeScript</td>
+          <td>Builds fast, type-safe web pages</td>
+        </tr>
+        <tr>
+          <td><strong>Build Tool</strong></td>
+          <td>Vite 8</td>
+          <td>Super fast developer server and code builder</td>
+        </tr>
+        <tr>
+          <td><strong>Database & Realtime</strong></td>
+          <td>Supabase (PostgreSQL)</td>
+          <td>Stores data safely and sends instant live updates</td>
+        </tr>
+        <tr>
+          <td><strong>Routing</strong></td>
+          <td>React Router v7</td>
+          <td>Fast page switching without browser refreshes</td>
+        </tr>
+        <tr>
+          <td><strong>Styling</strong></td>
+          <td>Vanilla CSS (Glassmorphism)</td>
+          <td>Beautiful modern design with blur effects</td>
+        </tr>
+        <tr>
+          <td><strong>Icons</strong></td>
+          <td>Lucide React</td>
+          <td>Clean, colorful symbols and badges</td>
+        </tr>
+        <tr>
+          <td><strong>Location Lookup</strong></td>
+          <td>OpenStreetMap Nominatim</td>
+          <td>Free GPS to street address converter</td>
+        </tr>
+        <tr>
+          <td><strong>Logistics</strong></td>
+          <td>Rapido Parcel</td>
+          <td>Fast bike/van courier delivery integration</td>
+        </tr>
+        <tr>
+          <td><strong>Languages</strong></td>
+          <td>LanguageContext + API</td>
+          <td>Supports English, Hindi, and Kannada</td>
+        </tr>
+      </tbody>
+    </table>
+
+  </div>
+
+</body>
+</html>

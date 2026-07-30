@@ -278,6 +278,13 @@
   border: 1px solid #bae6fd;
 }
 
+.status-declined {
+  background: rgba(239, 68, 68, 0.12);
+  color: #dc2626;
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  font-weight: 700;
+}
+
 .ai-smart-banner {
   background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
   color: white;

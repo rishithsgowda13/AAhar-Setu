@@ -4,7 +4,11 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --port 3030",
+    "dev:donor": "vite --port 3031",
+    "dev:receiver": "vite --port 3032",
+    "dev:admin": "vite --port 3033",
+    "dev:all": "npx concurrently \"npm run dev:donor\" \"npm run dev:receiver\" \"npm run dev:admin\"",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview"

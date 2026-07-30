@@ -13,7 +13,7 @@ interface ClaimedItem {
   name: string;
   donor: string;
   quantity: string;
-  status: 'pending' | 'in_transit' | 'proof_submitted' | 'completed' | 'proof_required' | 'delivered' | 'cancelled';
+  status: 'pending' | 'in_transit' | 'proof_submitted' | 'completed' | 'proof_required' | 'delivered' | 'cancelled' | 'declined';
   eta: string;
   distance: string;
 }
@@ -79,6 +79,9 @@ export const Receiver: React.FC = () => {
         })
       );
 
+      // Store local status override as 'proof_submitted'
+      localStorage.setItem(`claim_status_${uploadingForId}`, 'proof_submitted');
+
       // 2. Update the claims table directly with the Base64 strings
       const { error: updateError } = await supabase
         .from('claims')
@@ -96,7 +99,7 @@ export const Receiver: React.FC = () => {
         active: prev.active.map(a => a.id === uploadingForId ? { ...a, status: 'proof_submitted', quantity: 'Validating...', eta: 'Under Admin Review' } : a)
       }));
 
-      addToast('Success', 'Images uploaded successfully! Waiting for Admin verification.', 'success');
+      addToast('Success', 'Clearer proof images uploaded! Waiting for Admin verification.', 'success');
       setUploadingForId(null);
       setSelectedImages([]);
       
@@ -111,6 +114,7 @@ export const Receiver: React.FC = () => {
           });
       }));
       localStorage.setItem(`proof_${uploadingForId}`, JSON.stringify(base64Array));
+      localStorage.setItem(`claim_status_${uploadingForId}`, 'proof_submitted');
       
       // Still update status so it shows in Admin
       await supabase.from('claims').update({ status: 'proof_submitted' }).eq('id', uploadingForId);
@@ -121,7 +125,7 @@ export const Receiver: React.FC = () => {
         active: prev.active.map(a => a.id === uploadingForId ? { ...a, status: 'proof_submitted', quantity: 'Validating...', eta: 'Under Admin Review' } : a)
       }));
 
-      addToast('Success', 'Images uploaded successfully! Waiting for Admin verification.', 'success');
+      addToast('Success', 'Clearer proof images uploaded! Waiting for Admin verification.', 'success');
       setUploadingForId(null);
       setSelectedImages([]);
     } finally {
@@ -205,23 +209,43 @@ export const Receiver: React.FC = () => {
           c.receiver_id === receiverProfileId || 
           c.receiver_id === authUser.id ||
           !c.receiver_id ||
-          c.status === 'delivered' // Always show freshly delivered items in demo
+          c.status === 'delivered' ||
+          c.status === 'declined'
         );
 
         setItems({
-          active: userClaims.filter(c => c.status !== 'completed' && c.status !== 'cancelled').map(c => {
+          active: userClaims.filter(c => {
+            const effStatus = localStorage.getItem(`claim_status_${c.id}`) || c.status;
+            return effStatus !== 'completed' && effStatus !== 'cancelled';
+          }).map(c => {
             const donation = Array.isArray(c.donations) ? c.donations[0] : c.donations;
+            const effStatus = (localStorage.getItem(`claim_status_${c.id}`) || c.status) as ClaimedItem['status'];
+
+            let qtyText = 'Active Rescue';
+            let etaText = 'View details';
+
+            if (effStatus === 'proof_submitted') {
+              qtyText = 'Validating...';
+              etaText = 'Under Admin Review';
+            } else if (effStatus === 'declined') {
+              qtyText = 'Clearer Photos Needed';
+              etaText = 'Approval Declined: Please retry approval with clearer photos for proper verification';
+            }
+
             return {
               id: c.id,
               name: (donation as any)?.food_name || 'Food Item',
               donor: (donation as any)?.profiles?.organization_name || 'Donor',
-              quantity: c.status === 'proof_submitted' ? 'Validating...' : 'Active Rescue',
-              status: c.status as ClaimedItem['status'],
-              eta: c.status === 'proof_submitted' ? 'Under Admin Review' : 'View details',
+              quantity: qtyText,
+              status: effStatus,
+              eta: etaText,
               distance: '--'
             };
           }),
-          proofs: userClaims.filter(c => c.status === 'delivered' || c.status === 'proof_required').map(c => {
+          proofs: userClaims.filter(c => {
+            const effStatus = localStorage.getItem(`claim_status_${c.id}`) || c.status;
+            return effStatus === 'delivered' || effStatus === 'proof_required';
+          }).map(c => {
             const donation = Array.isArray(c.donations) ? c.donations[0] : c.donations;
             return {
               id: c.id,
@@ -233,14 +257,17 @@ export const Receiver: React.FC = () => {
               distance: '--'
             };
           }),
-          history: userClaims.filter(c => c.status === 'completed').map(c => {
+          history: userClaims.filter(c => {
+            const effStatus = localStorage.getItem(`claim_status_${c.id}`) || c.status;
+            return effStatus === 'completed';
+          }).map(c => {
             const donation = Array.isArray(c.donations) ? c.donations[0] : c.donations;
             return {
               id: c.id,
               name: (donation as any)?.food_name || 'Food Item',
               donor: (donation as any)?.profiles?.organization_name || 'Donor',
               quantity: 'Verified Distribution',
-              status: c.status as ClaimedItem['status'],
+              status: 'completed',
               eta: 'Successfully Verified',
               distance: '--'
             };
@@ -309,7 +336,15 @@ export const Receiver: React.FC = () => {
 
       {/* Multi-Status Verification Banner */}
       <div className="verification-status-banner">
-        {items.proofs.length > 0 ? (
+        {items.active.some(i => i.status === 'declined') ? (
+          <div className="account-lock-banner banner-danger animate-pulse">
+            <AlertTriangle size={24} />
+            <div className="lock-banner-content">
+              <h3>Approval Declined — Clearer Photos Needed</h3>
+              <p>One or more of your submitted verification proofs were declined by Admin. Please retry approval with clearer photos for proper verification.</p>
+            </div>
+          </div>
+        ) : items.proofs.length > 0 ? (
           <div className="account-lock-banner banner-danger animate-pulse">
             <AlertTriangle size={24} />
             <div className="lock-banner-content">
@@ -317,7 +352,7 @@ export const Receiver: React.FC = () => {
               <p>You have {items.proofs.length} order(s) awaiting proof of utilization. Please upload photos to maintain your account standing.</p>
             </div>
           </div>
-        ) : items.history.some(i => i.status === 'proof_submitted') ? (
+        ) : items.active.some(i => i.status === 'proof_submitted') ? (
           <div className="account-lock-banner banner-warning">
             <Clock size={24} />
             <div className="lock-banner-content">
@@ -489,7 +524,7 @@ export const Receiver: React.FC = () => {
               <div className="empty-claims">No records found.</div>
             ) : (
               displayItems.map(item => (
-                <Card key={item.id} className={`claim-card ${item.status === 'proof_required' ? 'border-danger' : ''}`}>
+                <Card key={item.id} className={`claim-card ${(item.status === 'proof_required' || item.status === 'declined') ? 'border-danger' : ''}`}>
                   <div className="claim-info">
                     <h3 className="claim-name">{item.name}</h3>
                     <p className="claim-donor">From: {item.donor}</p>
@@ -504,6 +539,7 @@ export const Receiver: React.FC = () => {
                       {item.status === 'in_transit' && <><Truck size={14} /> On the way</>}
                       {item.status === 'pending' && <><MapPin size={14} /> Self-Pickup</>}
                       {item.status === 'proof_required' && <><AlertTriangle size={14} /> Needs Proof</>}
+                      {item.status === 'declined' && <><AlertTriangle size={14} /> Approval Declined</>}
                       {item.status === 'proof_submitted' && <><Clock size={14} /> Under Verification</>}
                       {item.status === 'completed' && <><ShieldCheck size={14} /> Reviewed</>}
                     </div>
@@ -519,6 +555,12 @@ export const Receiver: React.FC = () => {
                     {(item.status === 'proof_required' || item.status === 'delivered') && (
                       <Button className="track-btn danger-btn" onClick={() => handleUploadClick(item.id)}>
                         <UploadCloud size={18} style={{ marginRight: '6px' }} /> Upload Utilization Photos
+                      </Button>
+                    )}
+
+                    {item.status === 'declined' && (
+                      <Button className="track-btn danger-btn" onClick={() => handleUploadClick(item.id)}>
+                        <UploadCloud size={18} style={{ marginRight: '6px' }} /> Retry Approval
                       </Button>
                     )}
 
@@ -553,15 +595,27 @@ export const Receiver: React.FC = () => {
         <div className="modal-overlay" onClick={() => setUploadingForId(null)}>
           <div className="modal-content" onClick={e => e.stopPropagation()}>
             <div className="modal-header">
-              <h3>Upload Proof of Utilization</h3>
+              <h3>
+                {items.active.find(i => i.id === uploadingForId)?.status === 'declined'
+                  ? 'Retry Approval — Clearer Photos Needed'
+                  : 'Upload Proof of Utilization'}
+              </h3>
               <button className="close-btn" onClick={() => setUploadingForId(null)}>
                 <X size={20} />
               </button>
             </div>
             
             <p className="modal-desc">
-              Please upload at least <strong>3 images</strong> showing that the food 
-              ({items.proofs.find(i => i.id === uploadingForId)?.name}) was successfully distributed without waste.
+              {items.active.find(i => i.id === uploadingForId)?.status === 'declined' ? (
+                <span style={{ color: '#dc2626', fontWeight: 600 }}>
+                  ⚠️ Approval Declined: Your previous photos were declined by Admin. Please upload <strong>3 clearer photos</strong> showing proper food distribution for verification.
+                </span>
+              ) : (
+                <>
+                  Please upload at least <strong>3 images</strong> showing that the food 
+                  ({items.active.find(i => i.id === uploadingForId)?.name || items.proofs.find(i => i.id === uploadingForId)?.name || 'Donation Item'}) was successfully distributed without waste.
+                </>
+              )}
             </p>
 
             <div className="upload-area">

@@ -15,6 +15,8 @@ interface FoodItem {
   donor: string;
   quantity: string;
   expiresIn: string;
+  rawExpiry: Date;
+  createdAt: Date;
   distance: string;
   demand: string;
   category: string;
@@ -53,36 +55,75 @@ export const Explore: React.FC = () => {
 
   useEffect(() => {
     const fetchItems = async () => {
-      const { data, error } = await supabase
-        .from('donations')
-        .select('*, profiles(organization_name)')
-        .eq('status', 'available')
-        .order('urgency_score', { ascending: false })
-        .order('created_at', { ascending: false });
-      
-      if (error) {
-        console.error('Error fetching donations:', error);
-        return;
+      let formatted: FoodItem[] = [];
+      const now = new Date();
+
+      try {
+        const { data, error } = await supabase
+          .from('donations')
+          .select('*, profiles(organization_name)')
+          .eq('status', 'available')
+          .gt('expiry_time', now.toISOString())
+          .order('urgency_score', { ascending: false })
+          .order('expiry_time', { ascending: true });
+
+        if (data) {
+          formatted = data
+            .filter((d: any) => new Date(d.expiry_time) > now)
+            .map((d: any) => {
+              const expDate = new Date(d.expiry_time);
+              const createdDate = new Date(d.created_at || Date.now());
+              return {
+                id: d.id,
+                name: d.food_name,
+                donor: d.profiles?.organization_name || 'Anonymous Donor',
+                category: d.category,
+                quantity: `${d.quantity_value} ${d.quantity_unit}`,
+                rawExpiry: expDate,
+                createdAt: createdDate,
+                expiresIn: expDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                distance: '0.4 km',
+                demand: 'High',
+                urgencyScore: d.urgency_score,
+                urgencyLevel: (d.urgency_score >= 100 ? 'critical' : d.urgency_score >= 80 ? 'high' : d.urgency_score >= 50 ? 'medium' : 'low') as any,
+                isDisaster: d.is_disaster
+              };
+            });
+        }
+      } catch (err) {
+        console.warn("Supabase fetch error in Explore, using local fallback:", err);
       }
 
-      if (data) {
-        const formatted = data.map((d: any) => ({
+      // Local storage fallback for offline / local demo donations
+      const localData = JSON.parse(localStorage.getItem('as_local_donations') || '[]');
+      const validLocalData = localData.filter((d: any) => new Date(d.expiry_time) > now);
+      
+      // Auto-purge expired local items from localStorage
+      if (validLocalData.length !== localData.length) {
+        localStorage.setItem('as_local_donations', JSON.stringify(validLocalData));
+      }
+
+      const localFormatted = validLocalData.map((d: any) => {
+        const expDate = new Date(d.expiry_time);
+        const createdDate = new Date(d.created_at || Date.now());
+        return {
           id: d.id,
           name: d.food_name,
-          donor: d.profiles?.organization_name || 'Anonymous Donor',
+          donor: 'Verified Donor (You)',
           category: d.category,
           quantity: `${d.quantity_value} ${d.quantity_unit}`,
-          expiresIn: new Date(d.expiry_time) < new Date() 
-            ? 'Expired' 
-            : new Date(d.expiry_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-          distance: '0.4 km',
+          rawExpiry: expDate,
+          createdAt: createdDate,
+          expiresIn: expDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          distance: '0.2 km',
           demand: 'High',
           urgencyScore: d.urgency_score,
           urgencyLevel: (d.urgency_score >= 100 ? 'critical' : d.urgency_score >= 80 ? 'high' : d.urgency_score >= 50 ? 'medium' : 'low') as any,
           isDisaster: d.is_disaster
-        }));
-        setFoodItems(formatted);
-      }
+        };
+      });
+
+      setFoodItems([...localFormatted, ...formatted]);
     };
 
     const checkLockStatus = async () => {
@@ -144,21 +185,39 @@ export const Explore: React.FC = () => {
     };
   }, [user]);
 
-  const filteredItems = foodItems.filter(item => {
-    const matchesSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
-                          item.donor.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesFilter = activeFilter === 'all' || item.urgencyLevel === activeFilter;
-    return matchesSearch && matchesFilter;
-  }).sort((a, b) => {
-    // Priority 1: Disaster Relief ALWAYS floats to top
-    if (a.isDisaster && !b.isDisaster) return -1;
-    if (!a.isDisaster && b.isDisaster) return 1;
-    
-    // Priority 2: Standard Urgency Score Sorting
-    return b.urgencyScore - a.urgencyScore;
-  });
+  const filteredItems = foodItems
+    .filter(item => {
+      // 1. AUTOMATIC EXCLUSION OF EXPIRED ITEMS
+      if (item.rawExpiry.getTime() <= Date.now()) {
+        return false;
+      }
 
-  const highUrgencyCount = foodItems.filter(i => i.urgencyLevel === 'high').length;
+      const matchesSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                            item.donor.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                            item.category.toLowerCase().includes(searchQuery.toLowerCase());
+      const matchesFilter = activeFilter === 'all' || item.urgencyLevel === activeFilter;
+      return matchesSearch && matchesFilter;
+    })
+    .sort((a, b) => {
+      // Priority 1: Disaster Relief ALWAYS floats to top
+      if (a.isDisaster && !b.isDisaster) return -1;
+      if (!a.isDisaster && b.isDisaster) return 1;
+
+      // Priority 2: Urgency Score / Priority descending (100 -> 80 -> 50 -> 20)
+      if (b.urgencyScore !== a.urgencyScore) {
+        return b.urgencyScore - a.urgencyScore;
+      }
+
+      // Priority 3: Expiration Time — items expiring SOONEST float first!
+      if (a.rawExpiry.getTime() !== b.rawExpiry.getTime()) {
+        return a.rawExpiry.getTime() - b.rawExpiry.getTime();
+      }
+
+      // Priority 4: Newly posted items (latest createdAt first)
+      return b.createdAt.getTime() - a.createdAt.getTime();
+    });
+
+  const highUrgencyCount = filteredItems.filter(i => i.urgencyLevel === 'high' || i.urgencyLevel === 'critical').length;
 
   const handleOpenGoogleMaps = (location: string) => {
     const query = encodeURIComponent(location);
@@ -596,7 +655,7 @@ export const Explore: React.FC = () => {
                         🛡️ Safety Assured
                       </div>
                       <p className="safety-audit-text">
-                        This donor has passed all 5 points of the Aahara Safety Audit for this batch.
+                        This donor has passed all 6 points of the Aahara Safety Audit for this batch.
                       </p>
                    </div>
                 </div>
