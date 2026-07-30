@@ -4,15 +4,11 @@ import { Button } from '../../components/ui/Button/Button';
 import { 
   Package, Users, Utensils, Plus
 } from 'lucide-react';
-import { useTranslation } from '../../context/LanguageContext';
-import { useAuth } from '../../../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import './Dashboard.css';
 import { supabase } from '../../../lib/supabase';
 
 export const Dashboard: React.FC = () => {
-  const { t } = useTranslation();
-  const { user } = useAuth();
   const navigate = useNavigate();
 
   const [donationsList, setDonationsList] = useState<any[]>([]);

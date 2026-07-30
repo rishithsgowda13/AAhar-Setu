@@ -59,7 +59,7 @@ export const Explore: React.FC = () => {
       const now = new Date();
 
       try {
-        const { data, error } = await supabase
+        const { data } = await supabase
           .from('donations')
           .select('*, profiles(organization_name)')
           .eq('status', 'available')
