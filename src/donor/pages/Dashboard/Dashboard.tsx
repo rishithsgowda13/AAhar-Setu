@@ -2,354 +2,213 @@ import React, { useState, useEffect } from 'react';
 import { Card } from '../../components/ui/Card/Card';
 import { Button } from '../../components/ui/Button/Button';
 import { 
-  BarChart3, TrendingDown, Package, CheckCircle2, 
-  Leaf, Zap, Trophy, Award, Medal, Star, Heart, ExternalLink, Download, Share2
+  Package, Users, Utensils, Plus
 } from 'lucide-react';
 import { useTranslation } from '../../context/LanguageContext';
+import { useAuth } from '../../../context/AuthContext';
+import { useNavigate } from 'react-router-dom';
 import './Dashboard.css';
-import '../KindnessHub/KindnessHub.css';
 import { supabase } from '../../../lib/supabase';
-
-const WEEKLY_DATA = [
-  { day: 'Mon', meals: 45, kg: 22 },
-  { day: 'Tue', meals: 72, kg: 36 },
-  { day: 'Wed', meals: 38, kg: 19 },
-  { day: 'Thu', meals: 95, kg: 48 },
-  { day: 'Fri', meals: 81, kg: 40 },
-  { day: 'Sat', meals: 110, kg: 55 },
-  { day: 'Sun', meals: 67, kg: 33 },
-];
-
-const MAX_MEALS = Math.max(...WEEKLY_DATA.map(d => d.meals));
-
-
-
-interface Leader {
-  rank: number;
-  name: string;
-  impact: string;
-  pts: number;
-  avatar: string;
-  color: string;
-  badge?: string;
-}
 
 export const Dashboard: React.FC = () => {
   const { t } = useTranslation();
-  const [activeTab, setActiveTab] = useState<'analytics' | 'leaderboard' | 'certificates'>('analytics');
-  const [isGenerating, setIsGenerating] = useState(false);
-  const [leaders, setLeaders] = useState<Leader[]>([]);
+  const { user } = useAuth();
+  const navigate = useNavigate();
 
-  const [liveStats, setLiveStats] = useState({
-    foodSaved: 452,
-    mealsDist: 1280,
-    co2Reduced: 3200,
-    matchRate: 94
+  const [donationsList, setDonationsList] = useState<any[]>([]);
+  const [stats, setStats] = useState({
+    foodsPosted: 0,
+    peopleHelped: 0,
+    foodSavedKg: 0,
+    completedRescues: 0
   });
 
   useEffect(() => {
-    const fetchLiveStats = async () => {
-      // Fetch available donations
-      await supabase
-        .from('donations')
-        .select('*', { count: 'exact', head: true })
-        .eq('status', 'available');
+    const fetchDonorData = async () => {
+      try {
+        const { data: dbDonations } = await supabase
+          .from('donations')
+          .select('*, profiles(organization_name)')
+          .order('created_at', { ascending: false });
 
-      // Fetch claimed/delivered donations for impact
-      const { data: distributed } = await supabase
-        .from('donations')
-        .select('quantity_value')
-        .in('status', ['claimed', 'delivered', 'in-transit']);
+        const localDonations = JSON.parse(localStorage.getItem('as_local_donations') || '[]');
+        const allDonations = [...(dbDonations || []), ...localDonations];
 
-      if (distributed) {
-        const totalMeals = distributed.reduce((sum, item) => sum + (item.quantity_value || 0), 0);
-        setLiveStats(prev => ({
-          ...prev,
-          mealsDist: 1280 + totalMeals, // Base + Live
-          foodSaved: 452 + (totalMeals * 0.4) // Assuming 0.4kg per meal
-        }));
+        setDonationsList(allDonations);
+
+        let totalFoodsPosted = allDonations.length;
+        let totalPeopleHelped = 0;
+        let totalKg = 0;
+        let completed = 0;
+
+        allDonations.forEach((d: any) => {
+          const qty = parseInt(d.quantity_value) || 1;
+          totalPeopleHelped += qty;
+
+          if (d.quantity_unit === 'kg') {
+            totalKg += qty;
+          } else {
+            totalKg += qty * 0.4;
+          }
+
+          if (d.status === 'completed' || d.status === 'delivered') {
+            completed++;
+          }
+        });
+
+        setStats({
+          foodsPosted: totalFoodsPosted,
+          peopleHelped: totalPeopleHelped,
+          foodSavedKg: Math.round(totalKg),
+          completedRescues: completed
+        });
+      } catch (err) {
+        console.warn("Error fetching donor dashboard data:", err);
       }
     };
 
-    fetchLiveStats();
-    
-    // Subscribe to changes to refresh stats
-    const channel = supabase.channel('dashboard_stats')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'donations' }, fetchLiveStats)
+    fetchDonorData();
+
+    const channel = supabase.channel('donor_dashboard_sync')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'donations' }, fetchDonorData)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'claims' }, fetchDonorData)
       .subscribe();
 
     return () => { supabase.removeChannel(channel); };
   }, []);
 
-  const stats = [
-    { label: t('food_saved'), value: `${Math.floor(liveStats.foodSaved)} kg`, icon: <Package size={22} />, color: '#4F633D', trend: '+12%' },
-    { label: t('meals_dist'), value: liveStats.mealsDist.toLocaleString(), icon: <BarChart3 size={22} />, color: '#8BA194', trend: '+8%' },
-    { label: t('co2_reduced'), value: `${Math.floor(liveStats.foodSaved * 8.5)} kg`, icon: <Leaf size={22} />, color: '#22c55e', trend: '+15%' },
-    { label: 'Match Rate', value: `${liveStats.matchRate}%`, icon: <CheckCircle2 size={22} />, color: '#f59e0b', trend: '+2%' },
-    { label: 'Waste Reduced', value: '32%', icon: <TrendingDown size={22} />, color: '#3b82f6', trend: '+5%' },
-    { label: 'Kindness Score', value: '210 pts', icon: <Trophy size={22} />, color: '#a855f7', trend: '+10' },
-  ];
-
-  const flowSteps = [
-    { name: 'Upload', status: 'completed', count: 28 },
-    { name: 'Match', status: 'completed', count: 26 },
-    { name: 'Claim', status: 'active', count: 24 },
-    { name: 'Pickup', status: 'pending', count: 22 },
-    { name: 'Feedback', status: 'pending', count: 0 },
-  ];
-
-  const recentActivity = [
-    { icon: '✅', text: 'Assorted Pastries claimed by Hope NGO', time: '5 mins ago', type: 'success' },
-    { icon: '⚡', text: 'High priority: Paneer Tikka expiring in 45 mins', time: '10 mins ago', type: 'urgent' },
-    { icon: '🔄', text: 'Auto-redistribution: Fruit Platters re-routed to Shelter B', time: '1 hr ago', type: 'fallback' },
-    { icon: '🚚', text: 'Volunteer pickup confirmed for Biryani', time: '2 hrs ago', type: 'success' },
-  ];
-
-  useEffect(() => {
-    const fetchLeaders = async () => {
-      const { data } = await supabase
-        .from('profiles')
-        .select('organization_name, kindness_score')
-        .order('kindness_score', { ascending: false })
-        .limit(5);
-
-      const MOCK_LEADERS: Leader[] = [
-        { rank: 1, name: "McDonald's - VVCE", impact: "12,450 meals", pts: 8500, avatar: "M", color: "#FFD700", badge: 'Golden Plate' },
-        { rank: 2, name: "Taj Hotel - City Center", impact: "8,300 meals", pts: 6200, avatar: "T", color: "#C0C0C0", badge: 'Elite Circle' },
-        { rank: 3, name: "KFC - Mall Road", impact: "5,120 meals", pts: 4100, avatar: "K", color: "#CD7F32", badge: 'Rising Star' },
-        { rank: 4, name: "Akshaya Patra", impact: "4,200 meals", pts: 3800, avatar: "A", color: "#E2E8F0" },
-        { rank: 5, name: "Doner King", impact: "3,100 meals", pts: 2900, avatar: "D", color: "#E2E8F0" },
-      ];
-
-      if (data && data.length > 0) {
-        const colors = ["#FFD700", "#C0C0C0", "#CD7F32", "#E2E8F0", "#E2E8F0"];
-        const badges = ["Golden Plate", "Elite Circle", "Rising Star"];
-        const formatted = data.map((p, i) => ({
-          rank: i + 1,
-          name: p.organization_name || 'Anonymous Partner',
-          impact: `${Math.floor(p.kindness_score * 1.5)} meals`,
-          pts: p.kindness_score,
-          avatar: (p.organization_name || 'A')[0],
-          color: colors[i] || "#E2E8F0",
-          badge: badges[i]
-        }));
-        setLeaders(formatted);
-      } else {
-        setLeaders(MOCK_LEADERS);
-      }
-    };
-
-    fetchLeaders();
-  }, [t]);
-
-  const certificatesList = [
-    { id: 'AS-2025-01', type: 'Platinum Sustainability', date: 'April 2025', desc: 'Offsets 3,200kg of CO₂' },
-    { id: 'AS-2025-02', type: 'Community Hero', date: 'March 2025', desc: 'Fed 1,200 children' },
-  ];
-
-  const handleDownloadCert = async (certName: string) => {
-    setIsGenerating(true);
-    try {
-      // Simulate rendering time
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      
-      const response = await fetch('/certificates/base.png');
-      const blob = await response.blob();
-      const url = window.URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `${certName.replace(/\s+/g, '_')}_Aahara_Setu_Certificate.png`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      window.URL.revokeObjectURL(url);
-      
-      // Fallback msg if translation key is missing
-      const msg = t('cert_downloaded_msg');
-      alert(msg !== 'cert_downloaded_msg' ? msg : 'Impact Certificate successfully downloaded!');
-    } catch (e) {
-      console.error(e);
-      alert('Failed to generate report. Please try again.');
-    } finally {
-      setIsGenerating(false);
-    }
-  };
-
   return (
     <div className="dashboard-container">
-      <div className="dashboard-header">
-        <h1 className="page-title">{t('impact_dash')} <span className="gradient-text">Studio</span></h1>
-        <p className="page-subtitle">{t('impact_dash_subtitle')}</p>
-        
-        <div className="dashboard-tabs-pills">
-          <button 
-            className={`tab-pill ${activeTab === 'analytics' ? 'active' : ''}`}
-            onClick={() => setActiveTab('analytics')}
-          >
-            {t('nav_dashboard')}
-          </button>
-          <button 
-            className={`tab-pill ${activeTab === 'leaderboard' ? 'active' : ''}`}
-            onClick={() => setActiveTab('leaderboard')}
-          >
-            {t('global_leaderboard')}
-          </button>
-          <button 
-            className={`tab-pill ${activeTab === 'certificates' ? 'active' : ''}`}
-            onClick={() => setActiveTab('certificates')}
-          >
-            {t('impact_certs')}
-          </button>
+      <div className="dashboard-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div>
+          <h1 className="page-title">Donor <span className="gradient-text">Dashboard</span></h1>
+          <p className="page-subtitle">Real-time track of your food donations & people helped in the community.</p>
         </div>
+        <Button className="donate-now-btn" onClick={() => navigate('/upload')}>
+          <Plus size={18} style={{ marginRight: '6px' }} /> Donate Food
+        </Button>
       </div>
-      {activeTab === 'analytics' && (
-        <div className="analytics-view animate-fade-in">
-          <div className="kpi-grid">
-            {stats.map((stat, i) => (
-              <Card key={i} className="kpi-card">
-                <div className="kpi-top-row">
-                  <div className="kpi-icon-badge" style={{ background: stat.color + '15', borderColor: stat.color + '30', color: stat.color }}>
-                    {stat.icon}
-                  </div>
-                  <span className="kpi-trend-pill" style={{ color: stat.color, background: stat.color + '10' }}>↑ {stat.trend}</span>
-                </div>
-                <div className="kpi-content">
-                  <div className="kpi-value-text">{stat.value}</div>
-                  <div className="kpi-label-text">{stat.label}</div>
-                </div>
-              </Card>
-            ))}
-          </div>
 
-          <div className="dashboard-main-row">
-            <Card className="chart-card">
-              <div className="chart-header">
-                <h3>Weekly Redistribution</h3>
-                <span className="tag-badge">Last 7 Days</span>
-              </div>
-              <div className="bar-chart">
-                {WEEKLY_DATA.map((d, i) => (
-                  <div key={i} className="bar-col">
-                    <div className="bar-tooltip">{d.meals} {t('meals_provided')}</div>
-                    <div className="chart-bar" style={{ height: `${(d.meals / MAX_MEALS) * 100}%` }} />
-                    <span className="bar-label">{d.day}</span>
-                  </div>
-                ))}
-              </div>
-            </Card>
-
-            <Card className="flow-tracker-card">
-              <h3>System Flow Tracker</h3>
-              <p className="card-desc">Active redistribution status</p>
-              <div className="flow-tracker">
-                {flowSteps.map((step, i) => (
-                  <div key={step.name} className="flow-track-step">
-                    <div className={`flow-track-circle ${step.status}`}>
-                      {step.status === 'completed' ? <CheckCircle2 size={16} /> :
-                       step.status === 'active' ? <Zap size={16} /> : i + 1}
-                    </div>
-                    <div className="flow-track-info">
-                      <span className="flow-track-name">{step.name}</span>
-                      {step.count > 0 && <span className="flow-track-count">{step.count} items</span>}
-                    </div>
-                    {i < flowSteps.length - 1 && <div className={`flow-track-line ${step.status === 'completed' ? 'filled' : ''}`} />}
-                  </div>
-                ))}
-              </div>
-            </Card>
-          </div>
-
-
-          <Card className="activity-card" style={{ marginTop: '24px' }}>
-            <div className="chart-header">
-              <h3>Recent Activity</h3>
-              <span className="tag-badge">Live Updates</span>
+      {/* Primary Real Data Metric Cards */}
+      <div className="kpi-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', margin: '24px 0' }}>
+        <Card className="kpi-card" style={{ borderLeft: '4px solid #4F633D', padding: '24px' }}>
+          <div className="kpi-top-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div className="kpi-icon-badge" style={{ background: 'rgba(79, 99, 61, 0.1)', color: '#4F633D', padding: '12px', borderRadius: '12px' }}>
+              <Package size={26} />
             </div>
-            <div className="activity-list">
-              {recentActivity.map((act, i) => (
-                <div key={i} className={`activity-item activity-${act.type}`}>
-                  <div className="activity-icon">{act.icon}</div>
-                  <div className="activity-body">
-                    <p className="activity-text">{act.text}</p>
-                    <span className="activity-time">{act.time}</span>
-                  </div>
-                </div>
-              ))}
+            <span style={{ fontSize: '0.85rem', fontWeight: 600, color: '#4F633D', background: 'rgba(79, 99, 61, 0.08)', padding: '4px 10px', borderRadius: '20px' }}>Real Data</span>
+          </div>
+          <div className="kpi-content" style={{ marginTop: '16px' }}>
+            <div className="kpi-value-text" style={{ fontSize: '2.2rem', fontWeight: 800, color: '#1e293b' }}>
+              {stats.foodsPosted} <span style={{ fontSize: '1.1rem', fontWeight: 500, color: '#64748b' }}>Donations</span>
             </div>
-          </Card>
+            <div className="kpi-label-text" style={{ fontSize: '0.9rem', color: '#64748b', fontWeight: 600, marginTop: '4px' }}>
+              Foods Posted / Donated
+            </div>
+          </div>
+        </Card>
+
+        <Card className="kpi-card" style={{ borderLeft: '4px solid #8BA194', padding: '24px' }}>
+          <div className="kpi-top-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div className="kpi-icon-badge" style={{ background: 'rgba(139, 161, 148, 0.15)', color: '#2d3a24', padding: '12px', borderRadius: '12px' }}>
+              <Users size={26} />
+            </div>
+            <span style={{ fontSize: '0.85rem', fontWeight: 600, color: '#2d3a24', background: 'rgba(139, 161, 148, 0.15)', padding: '4px 10px', borderRadius: '20px' }}>Impact</span>
+          </div>
+          <div className="kpi-content" style={{ marginTop: '16px' }}>
+            <div className="kpi-value-text" style={{ fontSize: '2.2rem', fontWeight: 800, color: '#1e293b' }}>
+              {stats.peopleHelped} <span style={{ fontSize: '1.1rem', fontWeight: 500, color: '#64748b' }}>People</span>
+            </div>
+            <div className="kpi-label-text" style={{ fontSize: '0.9rem', color: '#64748b', fontWeight: 600, marginTop: '4px' }}>
+              Number of People Helped
+            </div>
+          </div>
+        </Card>
+
+        <Card className="kpi-card" style={{ borderLeft: '4px solid #22c55e', padding: '24px' }}>
+          <div className="kpi-top-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div className="kpi-icon-badge" style={{ background: 'rgba(34, 197, 94, 0.1)', color: '#22c55e', padding: '12px', borderRadius: '12px' }}>
+              <Utensils size={26} />
+            </div>
+            <span style={{ fontSize: '0.85rem', fontWeight: 600, color: '#22c55e', background: 'rgba(34, 197, 94, 0.1)', padding: '4px 10px', borderRadius: '20px' }}>Weight</span>
+          </div>
+          <div className="kpi-content" style={{ marginTop: '16px' }}>
+            <div className="kpi-value-text" style={{ fontSize: '2.2rem', fontWeight 800, color: '#1e293b' }}>
+              {stats.foodSavedKg} <span style={{ fontSize: '1.1rem', fontWeight: 500, color: '#64748b' }}>kg</span>
+            </div>
+            <div className="kpi-label-text" style={{ fontSize: '0.9rem', color: '#64748b', fontWeight: 600, marginTop: '4px' }}>
+              Food Saved From Waste
+            </div>
+          </div>
+        </Card>
+      </div>
+
+      {/* Real-time Donated Foods Table */}
+      <Card style={{ padding: '28px', marginTop: '32px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+          <div>
+            <h3 style={{ fontSize: '1.2rem', fontWeight: 700, color: '#1e293b' }}>My Donated Food Items</h3>
+            <p style={{ fontSize: '0.88rem', color: '#64748b', marginTop: '2px' }}>Live list of food posted for rescue</p>
+          </div>
+          <span style={{ fontSize: '0.85rem', fontWeight: 600, padding: '6px 14px', borderRadius: '20px', background: '#f1f5f9', color: '#475569' }}>
+            {donationsList.length} Total Items
+          </span>
         </div>
-      )}
 
-      {activeTab === 'leaderboard' && (
-        <div className="leaderboard-view kindness-hub" style={{ animation: 'fadeIn 0.5s ease' }}>
-          <div className="top-three">
-            {leaders.slice(0, 3).map((l) => (
-              <Card key={l.rank} className={`top-card rank-${l.rank}`}>
-                <div className="rank-badge">{l.rank === 1 ? <Trophy size={24} /> : <Medal size={20} />}</div>
-                <div className="top-avatar" style={{ background: l.color }}>{l.avatar}</div>
-                <h3>{l.name}</h3>
-                <div className="badge-pill"><Star size={12} fill="currentColor" /> {l.badge}</div>
-                <div className="top-stat"><Heart size={14} /> {l.pts} kindness pts</div>
-                <p>{l.impact} shared</p>
-                <div className="top-progress" />
-              </Card>
-            ))}
-          </div>
-
-          <Card className="leaderboard-table-card">
-            <div className="table-header">
-              <span># RANK</span><span>ORGANIZATION</span><span>KINDNESS SCORE</span><span>IMPACT (MEALS)</span><span>ACTION</span>
-            </div>
-            <div className="table-rows">
-              {leaders.map((l) => (
-                <div key={l.rank} className="table-row">
-                  <span className="row-rank">{l.rank}</span>
-                  <div className="row-name">
-                    <div className="mini-avatar" style={{ background: l.color }}>{l.avatar}</div>
-                    <div className="name-vitals"><strong>{l.name}</strong>{l.badge && <span className="mini-badge-txt">{l.badge}</span>}</div>
-                  </div>
-                  <span className="row-pts">{l.pts.toLocaleString()}</span>
-                  <span className="row-impact">{l.impact}</span>
-                  <div className="row-actions"><Button size="sm" variant="outline"><ExternalLink size={14} /></Button></div>
-                </div>
-              ))}
-            </div>
-          </Card>
-        </div>
-      )}
-
-      {activeTab === 'certificates' && (
-        <div className="certificates-view kindness-hub" style={{ animation: 'fadeIn 0.5s ease' }}>
-          <div className="cert-header-row">
-            <h2>Your Impact Journey</h2>
-            <Button className="generate-report-btn" onClick={() => handleDownloadCert('2024_Impact_Report')} disabled={isGenerating}>
-              <Download size={18} /> {isGenerating ? 'Generating...' : 'Generate 2024 Impact Report'}
+        {donationsList.length === 0 ? (
+          <div style={{ padding: '40px 20px', textAlign: 'center', color: '#64748b' }}>
+            <Package size={40} style={{ opacity: 0.5, marginBottom: '12px' }} />
+            <p style={{ fontSize: '1rem', fontWeight: 600 }}>No food donations posted yet.</p>
+            <Button size="sm" onClick={() => navigate('/upload')} style={{ marginTop: '12px' }}>
+              Post Food Donation Now
             </Button>
           </div>
-          <div className="cert-grid">
-            {certificatesList.map(cert => (
-              <Card key={cert.id} className="cert-card">
-                <div className="cert-visual">
-                  <div className="cert-logo">Aahara Setu</div>
-                  <Award className="cert-icon" size={48} />
-                  <div className="cert-id">{cert.id}</div>
-                </div>
-                <div className="cert-body">
-                  <h4>{cert.type}</h4>
-                  <p>{cert.desc}</p>
-                  <div className="cert-meta">
-                    <span>{cert.date}</span>
-                    <div className="cert-btns">
-                      <Button size="sm" variant="outline" onClick={() => alert('LinkedIn integration ready!')}><Share2 size={14} /></Button>
-                      <Button size="sm" variant="outline" onClick={() => handleDownloadCert(cert.type)}><Download size={14} /></Button>
-                    </div>
-                  </div>
-                </div>
-              </Card>
-            ))}
+        ) : (
+          <div style={{ overflowX: 'auto' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+              <thead>
+                <tr style={{ borderBottom: '2px solid #e2e8f0', color: '#64748b', fontSize: '0.85rem', fontWeight: 700, textTransform: 'uppercase' }}>
+                  <th style={{ padding: '12px 16px' }}>Food Item</th>
+                  <th style={{ padding: '12px 16px' }}>Quantity</th>
+                  <th style={{ padding: '12px 16px' }}>Category</th>
+                  <th style={{ padding: '12px 16px' }}>Status</th>
+                  <th style={{ padding: '12px 16px' }}>Expiry Time</th>
+                </tr>
+              </thead>
+              <tbody>
+                {donationsList.map((item, idx) => (
+                  <tr key={item.id || idx} style={{ borderBottom: '1px solid #f1f5f9', fontSize: '0.95rem' }}>
+                    <td style={{ padding: '16px', fontWeight: 700, color: '#1e293b' }}>
+                      {item.food_name || 'Food Item'}
+                    </td>
+                    <td style={{ padding: '16px', color: '#475569' }}>
+                      {item.quantity_value || 1} {item.quantity_unit || 'portions'}
+                    </td>
+                    <td style={{ padding: '16px', color: '#475569' }}>
+                      {item.category || 'General'}
+                    </td>
+                    <td style={{ padding: '16px' }}>
+                      <span style={{
+                        padding: '6px 12px',
+                        borderRadius: '20px',
+                        fontSize: '0.82rem',
+                        fontWeight: 700,
+                        background: item.status === 'completed' || item.status === 'delivered' ? 'rgba(34, 197, 94, 0.12)' : 'rgba(59, 130, 246, 0.12)',
+                        color: item.status === 'completed' || item.status === 'delivered' ? '#16a34a' : '#2563eb'
+                      }}>
+                        {item.status === 'available' ? 'Available' : item.status === 'completed' ? 'Delivered' : 'Claimed'}
+                      </span>
+                    </td>
+                    <td style={{ padding: '16px', color: '#64748b', fontSize: '0.88rem' }}>
+                      {item.expiry_time ? new Date(item.expiry_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Today'}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
-        </div>
-      )}
+        )}
+      </Card>
     </div>
   );
 };
