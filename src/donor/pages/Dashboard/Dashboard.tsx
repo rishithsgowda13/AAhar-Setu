@@ -133,7 +133,7 @@ export const Dashboard: React.FC = () => {
             <span style={{ fontSize: '0.85rem', fontWeight: 600, color: '#22c55e', background: 'rgba(34, 197, 94, 0.1)', padding: '4px 10px', borderRadius: '20px' }}>Weight</span>
           </div>
           <div className="kpi-content" style={{ marginTop: '16px' }}>
-            <div className="kpi-value-text" style={{ fontSize: '2.2rem', fontWeight 800, color: '#1e293b' }}>
+            <div className="kpi-value-text" style={{ fontSize: '2.2rem', fontWeight: 800, color: '#1e293b' }}>
               {stats.foodSavedKg} <span style={{ fontSize: '1.1rem', fontWeight: 500, color: '#64748b' }}>kg</span>
             </div>
             <div className="kpi-label-text" style={{ fontSize: '0.9rem', color: '#64748b', fontWeight: 600, marginTop: '4px' }}>
