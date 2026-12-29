@@ -77,8 +77,8 @@ flowchart LR
 ### 1. Clone & Install
 
 ```bash
-git clone https://github.com/rishithsgowda13/AAhar-Setu.git
-cd AAhar-Setu
+git clone https://github.com/rishithsgowda13/Aahara-Setu.git
+cd Aahara-Setu
 npm install
 ```
 
