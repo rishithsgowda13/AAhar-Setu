@@ -1,6 +1,6 @@
 <div align="center">
   <img src="./public/donor/logo.png" width="88" alt="Aahara Setu Logo" />
-  <h1>🍱 Aahara Setu</h1>
+  <h1> Aahara Setu</h1>
   <p><strong>Surplus food redistribution network</strong></p>
   <p>A role-isolated web platform connecting surplus food donors with NGOs, shelters, and admin verifiers through real-time Supabase sync, interactive Leaflet pickup maps, and deterministic meal-pair matching.</p>
 
@@ -136,11 +136,6 @@ npm run lint    # Run ESLint across the project
 npm run preview # Preview the production build locally
 ```
 
----
-
-## Screenshots & Demo
-
-<!-- TODO: Add screenshots or 5-second demo GIF in ./assets/ -->
 
 ---
 
