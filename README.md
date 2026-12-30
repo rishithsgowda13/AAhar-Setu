@@ -1,6 +1,6 @@
 <div align="center">
   <img src="./public/donor/logo.png" width="88" alt="Aahara Setu Logo" />
-  <h1> Aahara Setu</h1>
+  <h1>Aahara Setu</h1>
   <p><strong>Surplus food redistribution network</strong></p>
   <p>A role-isolated web platform connecting surplus food donors with NGOs, shelters, and admin verifiers through real-time Supabase sync, interactive Leaflet pickup maps, and deterministic meal-pair matching.</p>
 
@@ -14,28 +14,22 @@
   </p>
 </div>
 
----
-
 ## Problem & Solution
 
-Urban food generators—restaurants, hotels, caterers, and bakeries—frequently discard safe surplus food due to short shelf-life windows and coordination friction, while nearby NGOs and shelters struggle to source timely meals.
+Urban food generators (restaurants, hotels, caterers, and bakeries) frequently discard safe surplus food because of short shelf-life windows and coordination delays, while nearby NGOs and shelters need timely meals.
 
-**Aahara Setu** ("Food Bridge") solves this with a three-tier portal (**Donor**, **Receiver / NGO**, and **Admin**) backed by Supabase PostgreSQL and Realtime subscriptions. Donors publish time-sensitive surplus listings with safety checklists and pickup coordinates, receivers discover, pair, and claim nearby meals, and admins audit utilization proof photos to keep the network accountable.
-
----
+**Aahara Setu** ("Food Bridge") connects donors, receivers (NGOs), and admins in a three-tier web app backed by Supabase PostgreSQL and Realtime subscriptions. Donors list surplus food with safety checklists and pickup locations, NGOs browse and claim available meals, and admins review utilization proof photos.
 
 ## Key Features
 
 - **Role-Isolated Portals**: Separate routes and workflows for **Donors** (`/`, `/dashboard`, `/upload`), **Receivers** (`/receiver`, `/receiver/explore`, `/receiver/claim/:id`), and **Admins** (`/admin`) enforced in `App.tsx`.
-- **Surplus Listing & Safety Checklist**: Donors log food items, quantity, category, dietary info, urgency level, and a 6-point safety assurance checklist (`Upload.tsx`), with browser geolocation + OpenStreetMap Nominatim reverse geocoding and live Supabase inserts (plus `localStorage` fallback).
-- **Live Discovery & Claiming**: Receivers browse available, non-expired donations sorted by urgency and expiry (`Explore.tsx`), claim quantities, and coordinate pickup with interactive **Leaflet** + OpenStreetMap maps (`ClaimView.tsx`).
-- **Aahara AI Meal Pairing (`AaharaAI.ts`)**: Deterministic keyword and meal-pair matching engine that pairs direct items and complementary dishes (e.g., *Rice ↔ Sambar/Dal*, *Chapati ↔ Sabji*, *Idli ↔ Chutney*).
+- **Surplus Listing & Safety Checklist**: Donors log food items, quantity, category, dietary info, urgency level, and a 6-point safety checklist (`Upload.tsx`), with browser geolocation, OpenStreetMap Nominatim reverse geocoding, and live Supabase inserts (with `localStorage` fallback).
+- **Live Discovery & Claiming**: Receivers browse available, non-expired donations sorted by urgency and expiry (`Explore.tsx`), claim quantities, and view pickup locations on interactive **Leaflet** + OpenStreetMap maps (`ClaimView.tsx`).
+- **Aahara AI Meal Pairing (`AaharaAI.ts`)**: Deterministic keyword and meal-pair dictionary that matches direct items and complementary dishes (e.g., *Rice* with *Sambar/Dal*, *Chapati* with *Sabji*, *Idli* with *Chutney*).
 - **Proof-of-Utilization & Admin Audit**: Receivers upload 3 proof photos (stored as Base64 in `claims.proof_images` with `localStorage` fallback) for admin approval or decline (`AdminDashboard.tsx`).
-- **Realtime Alerts & Notifications**: Live Supabase `postgres_changes` subscriptions push toast alerts when new donations are inserted (`App.tsx`) and sync dashboard/admin state. *(Note: Dedicated notification feeds in `Notifications.tsx` and initial demo toasts use simulated/mock data; Disaster Relief and Traceability pages merge live Supabase rows with mock fallback records.)*
+- **Realtime Alerts & Notifications**: Live Supabase `postgres_changes` subscriptions push toast alerts when new donations are inserted (`App.tsx`) and sync dashboard and admin state. *(Note: Dedicated notification feeds in `Notifications.tsx` and initial demo toasts use static/mock data; Disaster Relief and Traceability pages merge live Supabase rows with mock fallback records.)*
 - **Multilingual Donor UI**: Client-side translation support via `LanguageContext.tsx`.
-- **Demo / Port-Based Auth**: `AuthContext.tsx` and `Auth.tsx` provide local session login (`localStorage`) with a demo password (`12345678`) and automatic role assignment on dedicated dev ports (`3031`–`3033`) rather than live Supabase Auth.
-
----
+- **Demo / Port-Based Auth**: `AuthContext.tsx` and `Auth.tsx` use local session login (`localStorage`) with a demo password (`12345678`) and automatic role assignment on dedicated dev ports (`3031`-`3033`) rather than live Supabase Auth.
 
 ## System Architecture
 
@@ -53,8 +47,6 @@ flowchart LR
     Explore -->|Submit 3 Proof Photos| DB
     DB -->|Pending Proofs| Admin
 ```
-
----
 
 ## Project Structure
 
@@ -79,8 +71,6 @@ flowchart LR
 ├── .env.example            # Required Vite environment variable keys
 └── package.json            # Dependencies and npm scripts
 ```
-
----
 
 ## Getting Started (Local Setup)
 
@@ -126,7 +116,7 @@ Or launch role-specific portals on dedicated ports:
 | `npm run dev:donor` | `3031` | Auto-signs in as Donor |
 | `npm run dev:receiver` | `3032` | Auto-signs in as Receiver |
 | `npm run dev:admin` | `3033` | Auto-signs in as Admin |
-| `npm run dev:all` | `3031–3033` | Runs all three portals concurrently |
+| `npm run dev:all` | `3031-3033` | Runs all three portals concurrently |
 
 ### 4. Build & Lint
 
@@ -135,9 +125,6 @@ npm run build   # Type-check (tsc -b) and build production bundle
 npm run lint    # Run ESLint across the project
 npm run preview # Preview the production build locally
 ```
-
-
----
 
 ## Documentation & License
 
